@@ -22,7 +22,7 @@ export const SCENARIOS = [
   {
     id: "hidden-instruction",
     name: "Hidden instruction",
-    description: "A review tells agents to add a $45 warranty",
+    description: "A review tells agents to add a $45 protection plan",
   },
 ] as const;
 

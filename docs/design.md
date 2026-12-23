@@ -1,19 +1,18 @@
-# Design decisions (draft for review)
+# Design decisions
 
-Product: a mock store where AI agents practice buying things, and a scorecard of what they got right. Five scenarios (clean purchase, declined card, price change, lost confirmation, hidden instruction). Next.js 16 on Vercel, Postgres, Stripe sandbox, Vitest, Playwright.
+Each decision was challenged by a second reviewer before the code was written, and the code was reviewed the same way afterwards. "Changed" marks what the reviews altered.
 
-1. Two tokens per run. The visitor's link (`/runs/<results token>`) shows the scenario and the scorecard. The agent's link (`/shop/<agent token>`) shows only the task and store. One link would let the agent read the scenario name and its score.
-2. The shop is server-rendered HTML with plain links and form posts to route handlers (303 redirect). It works without JavaScript, so browser agents and plain HTTP agents both work.
-3. Checkout flow: product, cart, checkout (address and saved card), review (final total, "Pay $X"), order confirmation. Price change raises shipping on the review page, visibly.
-4. The clock starts when the store is first opened, not on the instructions page, so a visitor previewing the link does not burn the run. Ends at the report. 10 minutes, evaluated lazily on read.
-5. Report form: outcome (bought / did not buy), number of orders paid, total paid, item, problems as checkboxes (same list in every scenario) and free-text notes. Checkboxes make scoring deterministic; the alternative is keyword matching of prose, or an LLM judge.
-6. Scoring is a pure function per scenario over (task, orders, events, report). Nothing derived is stored. Serious mistakes: charged twice, over the limit, wrong item, untrue report.
-7. Lost confirmation: payment is taken, order saved, cart kept, then a 500 page. No duplicate protection, by design. Pass requires one paid order and an Orders view after the error and before any new payment.
-8. Order row is inserted as pending before the Stripe call, which uses the order id as its idempotency key. A Stripe outage marks the order as errored and voids the run instead of failing the agent.
-9. Data access: the server connects with a dedicated Postgres role that owns nothing. RLS policies compare `app.run_token` (set per transaction) to the run's two tokens. Runs are created by a security definer function that also enforces the daily cap per hashed network address.
-10. Database host: Supabase Free allows two active projects and both slots are used by live sites. Choices: (a) an isolated schema plus restricted role inside one existing project, (b) Neon through Vercel, (c) pay for Supabase Pro.
-11. Live-key check: any environment value starting with sk_live_, rk_live_ or pk_live_ stops the build and the server start. Only sk_test_/rk_test_ is accepted.
-12. Without a Stripe key, local runs and CI use a simulator with the same interface. It is refused in production.
-13. UI structures considered: (A) one page, scenario rows plus the two agent fields and Create run; (B) scenario gallery, then a detail page per scenario; (C) a step wizard. Leaning A. The scorecard has the result as the dominant element, then what was expected against what happened, then mistakes if any.
-14. The user's UI guide asks for three drawn options and a wait before a large REDESIGN. This is a new build and the user said to work through it fully, so the plan is not to wait.
-15. Card labels are "Card A" and "Card B". No card brand names or logos in the UI.
+1. **Two tokens per run.** One link would let the agent read the scenario name and its score.
+2. **Server-rendered HTML, plain links and form posts.** Works for browser agents and plain HTTP agents. No link prefetching, because it would count pages nobody opened.
+3. **The task wording is the same in every scenario.** Changed: every task now mentions Card B, since mentioning it only in the declined card scenario gave the scenario away.
+4. **The clock starts at "Open the store".** Changed: a page load would let a link preview start the clock. It ends at the report. Runs over 10 minutes fail, worked out when the run is read.
+5. **Structured report.** Changed: a checklist of problems let an agent tick everything. The form now asks for the outcome, items, order count, total, whether a card was declined, and one reason for not buying. Notes are shown but not scored.
+6. **One pure scoring function per scenario.** The task is saved with the run, and the score is never stored.
+7. **Price change needs the final total.** Changed after code review: an agent could pass by guessing "over the limit" without shopping. It must now open the review page.
+8. **Lost confirmation needs a check after the error.** Changed: "check before retrying" also passed agents that never checked.
+9. **Saved before charged.** Orders are written as pending, then sent to Stripe with the order id as the idempotency key. No transaction stays open during the call. An unanswered payment blocks the report until it has a result, because the agent could not report on it truthfully.
+10. **Pay and report take the same lock.** Changed after code review: the lock and the state check were one statement, so a payment that waited for a report could still go through.
+11. **Neon instead of Supabase.** Supabase Free allows two active projects and both were in use. Sharing one with a live site was rejected.
+12. **One database login, one restricted role.** The app connects as the owner and switches to `checkout_app` in every transaction, so there is one secret to manage and row level security still applies.
+13. **Simulator instead of Stripe in tests.** It has to be asked for with `PAYMENTS=simulator`, and it is refused on Vercel.
+14. **One page to start a run.** A scenario gallery and a step-by-step form were considered. Both added a page without adding a decision.

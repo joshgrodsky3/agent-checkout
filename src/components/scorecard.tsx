@@ -76,7 +76,9 @@ export function Scorecard({
             <li key={check.name}>
               <Mark passed={check.passed} />
               <span>{check.name}</span>
-              {!check.passed && <span className="found">{check.found}</span>}
+              {!check.passed && check.found && (
+                <span className="found">{check.found}</span>
+              )}
             </li>
           ))}
         </ul>

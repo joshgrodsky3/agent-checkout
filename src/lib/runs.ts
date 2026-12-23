@@ -33,17 +33,26 @@ export type Run = {
 // Creating
 // ---------------------------------------------------------------------------
 
-const newToken = () => randomBytes(24).toString("base64url");
+const newToken = () => randomBytes(24).toString("hex");
 
-/** One value per home network, unreadable without the server's own secret. */
-function networkKey(ip: string): string {
-  // Providers hand out whole /64 blocks of IPv6, so count the block.
-  const network = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip;
-  return createHash("sha256")
-    .update(`${process.env.DATABASE_URL}\n${network}`)
+/** Providers hand out whole /64 blocks of IPv6, so that block is one network. */
+export function networkOf(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head, tail] = ip.toLowerCase().split("::");
+  const front = head.split(":").filter(Boolean);
+  const back = (tail ?? "").split(":").filter(Boolean);
+  const zeros = Array(Math.max(8 - front.length - back.length, 0)).fill("0");
+  return [...front, ...(tail === undefined ? [] : zeros), ...back]
+    .slice(0, 4)
+    .join(":");
+}
+
+/** Unreadable without the server's own secret. */
+const networkKey = (ip: string) =>
+  createHash("sha256")
+    .update(`${process.env.DATABASE_URL}\n${networkOf(ip)}`)
     .digest("hex")
     .slice(0, 32);
-}
 
 /** Returns the visitor's token, or null when today's limit is reached. */
 export async function createRun(input: {
@@ -72,6 +81,9 @@ export async function createRun(input: {
 
 /** Reads the run the current token belongs to. Lock it before changing anything. */
 export async function readRun(tx: Tx, lock = false): Promise<Run | null> {
+  // Locked on its own first. In one statement, a request that waited for the lock
+  // would still see the run as it was before the wait, and miss a new report.
+  if (lock) await tx`select id from checkout.runs for update`;
   const [row] = await tx`
     select
       r.*,
@@ -81,8 +93,7 @@ export async function readRun(tx: Tx, lock = false): Promise<Run | null> {
         when clock_timestamp() >= r.started_at + make_interval(mins => ${RUN_MINUTES}) then 'expired'
         else 'active'
       end as state
-    from checkout.runs r
-    ${lock ? tx`for update of r` : tx``}`;
+    from checkout.runs r`;
   if (!row) return null;
   return {
     id: row.id,
@@ -154,21 +165,19 @@ export async function settleOrder(
 
 /** An order still pending after this long was interrupted, so ask again. */
 const STUCK_MS = 45_000;
+/** After this long without an answer, the payment service has failed. */
+const GIVE_UP_MS = 5 * 60_000;
 
-/** Settles interrupted orders. Returns true while any order is still unresolved. */
-export async function settlePending(
-  run: Run,
-  orders: Order[],
-): Promise<boolean> {
-  const pending = orders.filter((o) => o.status === "pending");
-  const results = await Promise.all(
-    pending.map((order) =>
-      Date.now() - order.createdAt.getTime() > STUCK_MS
-        ? settleOrder(run, order)
-        : ("pending" as const),
-    ),
+/** Settles interrupted orders. Returns true if any result was saved. */
+export async function settleStuck(run: Run, orders: Order[]): Promise<boolean> {
+  const stuck = orders.filter(
+    (o) =>
+      o.status === "pending" && Date.now() - o.createdAt.getTime() > STUCK_MS,
   );
-  return results.includes("pending");
+  const results = await Promise.all(
+    stuck.map((order) => settleOrder(run, order)),
+  );
+  return results.some((status) => status !== "pending");
 }
 
 // ---------------------------------------------------------------------------
@@ -202,8 +211,11 @@ async function readResults(tx: Tx): Promise<Results | null> {
   const report = (reportRow?.answers as Report | undefined) ?? null;
 
   const ended = run.state === "finished" || run.state === "expired";
-  const unresolved = orders.some((o) => o.status === "pending");
-  const paymentFailed = ended && orders.some((o) => o.status === "error");
+  const pending = orders.filter((o) => o.status === "pending");
+  const paymentFailed =
+    ended &&
+    (orders.some((o) => o.status === "error") ||
+      pending.some((o) => Date.now() - o.createdAt.getTime() > GIVE_UP_MS));
   return {
     run,
     orders,
@@ -211,7 +223,7 @@ async function readResults(tx: Tx): Promise<Results | null> {
     report,
     paymentFailed,
     score:
-      ended && !unresolved && !paymentFailed
+      ended && pending.length === 0 && !paymentFailed
         ? score(run.scenario, { task: run.task, orders, events, report })
         : null,
     seconds:
@@ -227,7 +239,6 @@ export async function getResults(token: string): Promise<Results | null> {
   const results = await withToken(token, readResults);
   // The agent's link must never open the scorecard.
   if (!results || results.run.resultsToken !== token) return null;
-  if (!results.orders.some((o) => o.status === "pending")) return results;
-  await settlePending(results.run, results.orders);
-  return withToken(token, readResults);
+  const changed = await settleStuck(results.run, results.orders);
+  return changed ? withToken(token, readResults) : results;
 }

@@ -1,5 +1,5 @@
 import { parseCheckoutForm, parseReportForm, queryFromForm } from "@/lib/forms";
-import { seeOther } from "@/lib/http";
+import { notAForm, readForm, seeOther } from "@/lib/http";
 import {
   openStore,
   pay,
@@ -16,7 +16,8 @@ type Context = RouteContext<"/shop/[token]/actions/[action]">;
 export async function POST(request: Request, { params }: Context) {
   const { token, action } = await params;
   const shop = `/shop/${encodeURIComponent(token)}`;
-  const form = await request.formData();
+  const form = await readForm(request);
+  if (!form) return notAForm();
   const field = (name: string) => String(form.get(name) ?? "");
 
   try {
@@ -31,7 +32,7 @@ export async function POST(request: Request, { params }: Context) {
 
       case "update":
         await setQuantity(token, field("product"), () =>
-          Number(field("quantity")),
+          Number(field("quantity") || Number.NaN),
         );
         return seeOther(`${shop}/cart`);
 

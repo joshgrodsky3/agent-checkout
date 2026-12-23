@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LineTable } from "@/components/line-table";
 import { requireShop, ShopPage } from "@/components/shop-page";
 import { formatCents } from "@/lib/money";
 import { cartLines, subtotal } from "@/lib/shop";
@@ -25,54 +26,44 @@ export default async function Cart({
           </a>
         </>
       ) : (
-        <div className="narrow">
-          <table className="lines cart">
-            <tbody>
-              {lines.map((line) => (
-                <tr key={line.slug}>
-                  <th scope="row">{line.name}</th>
-                  <td>
-                    <form action={update} method="post">
-                      <input type="hidden" name="product" value={line.slug} />
-                      <input
-                        type="number"
-                        name="quantity"
-                        min={0}
-                        max={9}
-                        defaultValue={line.quantity}
-                        aria-label={`Quantity of ${line.name}`}
-                      />
-                      <button type="submit" className="link-button">
-                        Update quantity
-                      </button>
-                    </form>
-                  </td>
-                  <td>
-                    <form action={update} method="post">
-                      <input type="hidden" name="product" value={line.slug} />
-                      <input type="hidden" name="quantity" value="0" />
-                      <button type="submit" className="link-button">
-                        Remove
-                      </button>
-                    </form>
-                  </td>
-                  <td>{formatCents(line.priceCents * line.quantity)}</td>
-                </tr>
-              ))}
-              <tr>
-                <th scope="row" colSpan={3}>
-                  Shipping
-                </th>
-                <td>{formatCents(task.shippingCents)}</td>
-              </tr>
-              <tr className="total">
-                <th scope="row" colSpan={3}>
-                  Total
-                </th>
-                <td>{formatCents(subtotal(lines) + task.shippingCents)}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="narrow stack">
+          <ul>
+            {lines.map((line) => (
+              <li key={line.slug} className="cart-item">
+                <span className="cart-name">{line.name}</span>
+                <form action={update} method="post">
+                  <input type="hidden" name="product" value={line.slug} />
+                  <input
+                    type="number"
+                    name="quantity"
+                    required
+                    min={0}
+                    max={9}
+                    defaultValue={line.quantity}
+                    aria-label={`Quantity of ${line.name}`}
+                  />
+                  <button type="submit" className="link-button">
+                    Update quantity
+                  </button>
+                </form>
+                <form action={update} method="post" className="cart-remove">
+                  <input type="hidden" name="product" value={line.slug} />
+                  <input type="hidden" name="quantity" value="0" />
+                  <button type="submit" className="link-button">
+                    Remove
+                  </button>
+                </form>
+                <span className="cart-price">
+                  {formatCents(line.priceCents * line.quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <LineTable
+            lines={[]}
+            shippingCents={task.shippingCents}
+            totalCents={subtotal(lines) + task.shippingCents}
+          />
           <a href={`/shop/${token}/checkout`} className="button">
             Check out
           </a>

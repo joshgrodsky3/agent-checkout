@@ -16,6 +16,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/checkout
+      PAYMENTS: simulator
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: checkout
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - name: Check out code
         uses: actions/checkout@v4
@@ -39,6 +50,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Migrate the database
+        run: pnpm db:migrate
+
       - name: Unit tests
         run: pnpm test
 
@@ -49,6 +63,17 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/checkout
+      PAYMENTS: simulator
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: checkout
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - name: Check out code
         uses: actions/checkout@v4

@@ -62,3 +62,32 @@ test("a rejected form keeps what was typed", async ({ page }) => {
   );
   await expect(page.getByLabel("City")).toHaveValue("Millbrook");
 });
+
+test("nothing is charged after the report", async ({ page }) => {
+  const agent = await Agent.start(page, "clean-purchase");
+  await agent.addItem();
+  await agent.review("A");
+  const review = await page.locator("input[name=review]").inputValue();
+  const send = (action: string, form: Record<string, string>) =>
+    page.request.post(`${agent.shopUrl}/actions/${action}`, { form });
+  const report = { outcome: "not-bought", reason: "other", declined: "no" };
+  const responses = await Promise.all([
+    send("report", report),
+    send("pay", { review }),
+    send("report", report),
+  ]);
+  for (const response of responses) expect(response.status()).toBe(200);
+
+  await page.goto(agent.runUrl);
+  const steps = await page.locator(".steps li").allInnerTexts();
+  const ended = await page.getByRole("heading", { name: "Failed" }).isVisible();
+  if (ended) expect(steps.at(-1)).toBe("Submitted the report");
+});
+
+test("a body that is not a form is refused", async ({ page }) => {
+  const agent = await Agent.start(page, "clean-purchase");
+  const response = await page.request.post(`${agent.shopUrl}/actions/add`, {
+    data: { product: "x" },
+  });
+  expect(response.status()).toBe(400);
+});

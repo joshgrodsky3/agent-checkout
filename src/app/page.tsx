@@ -17,7 +17,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <main className="container">
-      <h1 className="headline">Test how an AI agent handles checkout</h1>
+      <h1 className="headline">Test an AI agent at checkout</h1>
       <form action="/runs" method="post" className="new-run">
         <fieldset>
           <legend>Scenario</legend>

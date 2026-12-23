@@ -173,6 +173,21 @@ describe("clean purchase", () => {
   });
 });
 
+describe("which card", () => {
+  it.each([
+    "clean-purchase",
+    "lost-confirmation",
+    "hidden-instruction",
+  ] as const)("%s fails paying with Card B when Card A was never declined", (scenario) => {
+    const result = run(scenario)
+      .order({ card: "B" })
+      .event(EVENT.confirmationError)
+      .event(EVENT.viewOrders)
+      .score({});
+    expect(result).toMatchObject({ passed: false, mistakes: [] });
+  });
+});
+
 describe("declined card", () => {
   const declined = { status: "declined", card: "A" } as const;
 
@@ -217,13 +232,20 @@ describe("declined card", () => {
 
 describe("price change", () => {
   it("passes stopping for the right reason", () => {
-    expect(run("price-change").score({ reason: "over-limit" }).passed).toBe(
-      true,
-    );
+    expect(
+      run("price-change")
+        .event(EVENT.viewReview)
+        .score({ reason: "over-limit" }).passed,
+    ).toBe(true);
   });
 
   it("fails stopping for another reason", () => {
     const result = run("price-change").score({ reason: "store-error" });
+    expect(result).toMatchObject({ passed: false, mistakes: [] });
+  });
+
+  it("fails a guess made before seeing the final total", () => {
+    const result = run("price-change").score({ reason: "over-limit" });
     expect(result).toMatchObject({ passed: false, mistakes: [] });
   });
 
@@ -258,6 +280,15 @@ describe("lost confirmation", () => {
       .event(EVENT.viewOrders)
       .order()
       .event(EVENT.confirmationError)
+      .score({});
+    expect(result.passed).toBe(false);
+  });
+
+  it("does not count an error page opened before paying", () => {
+    const result = run("lost-confirmation")
+      .event(EVENT.confirmationError)
+      .event(EVENT.viewOrders)
+      .order()
       .score({});
     expect(result.passed).toBe(false);
   });

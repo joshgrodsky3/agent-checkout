@@ -241,7 +241,7 @@ fieldset.stack {
 
 .headline {
   margin-block: 24px 36px;
-  font-size: clamp(38px, 6vw, 68px);
+  font-size: clamp(38px, 5vw, 56px);
   line-height: 1;
   letter-spacing: -0.035em;
 }
@@ -322,7 +322,7 @@ fieldset.stack {
 
 .products {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 16px;
 }
 
@@ -416,22 +416,40 @@ fieldset.stack {
   font-weight: 700;
 }
 
-.cart {
-  margin-bottom: 28px;
+.cart-item {
+  display: grid;
+  grid-template-columns: 1fr auto 72px 80px;
+  align-items: center;
+  gap: 0 16px;
+  padding-block: 6px;
 }
 
-.cart form {
-  display: inline-flex;
+.cart-item form {
+  display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.cart input[type="number"] {
+.cart-item input[type="number"] {
   width: 64px;
 }
 
-.cart td:not(:last-child) {
-  padding-inline: 8px;
+.cart-price {
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  .cart-item {
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding-block: 12px;
+  }
+  .cart-price {
+    grid-area: 1 / 2;
+  }
+  .cart-remove {
+    justify-self: end;
+  }
 }
 
 .order-facts {
@@ -468,6 +486,11 @@ fieldset.stack {
   background: #f3f6f5;
 }
 
+/* Inside the row, because the list clips its corners. */
+.row:focus-visible {
+  outline-offset: -3px;
+}
+
 .row-name {
   font-weight: 600;
 }
@@ -499,7 +522,7 @@ fieldset.stack {
 
 .results {
   display: grid;
-  justify-items: center;
+  justify-items: start;
   gap: 32px;
 }
 
@@ -512,7 +535,7 @@ fieldset.stack {
   --tooth: 12px;
   mask:
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
     bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
 }
 
@@ -569,7 +592,7 @@ fieldset.stack {
 
 .found {
   grid-column: 2;
-  color: var(--fail);
+  color: var(--soft);
 }
 
 .mark {
@@ -601,10 +624,5 @@ summary {
 @media (max-width: 480px) {
   .receipt {
     padding-inline: 22px;
-  }
-  .cart tr:not(.total) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
   }
 }

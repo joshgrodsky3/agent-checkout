@@ -15,7 +15,9 @@ export const STATES =
 
 const text = (form: FormData, name: string, max = 120) => {
   const value = form.get(name);
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+  return typeof value === "string"
+    ? value.replaceAll("\0", "").trim().slice(0, max)
+    : "";
 };
 
 /**
