@@ -20,3 +20,4 @@ Each decision was challenged by a second reviewer before the code was written, a
 16. **Only reported runs count on the leaderboard.** Changed: counting unfinished runs would blame a model whenever a visitor opened the store and left. The cost is that an agent that gives up is not counted.
 17. **Visitors' runs count, and the page says they are not verified.** The reviewer wanted owner-only runs. That would leave visitors out of the part they came to see.
 18. **No overall time without a pass in every scenario.** Changed: an average of the rest would hide the scenario a model never passed.
+19. **Doubtful runs are left out, not failed.** The checks are about the visitor's choice of model, not how the agent shopped, so they do not change the score. An agent that is not sure which model it is still counts, because many are never told.

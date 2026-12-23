@@ -68,6 +68,7 @@ function run(scenario: ScenarioId) {
         cardDeclined: orders.some((o) => o.status === "declined"),
         reason: paid.length > 0 ? null : "other",
         notes: "",
+        model: "Not sure",
       };
       return score(scenario, {
         task,

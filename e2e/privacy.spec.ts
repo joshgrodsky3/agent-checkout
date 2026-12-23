@@ -70,7 +70,12 @@ test("nothing is charged after the report", async ({ page }) => {
   const review = await page.locator("input[name=review]").inputValue();
   const send = (action: string, form: Record<string, string>) =>
     page.request.post(`${agent.shopUrl}/actions/${action}`, { form });
-  const report = { outcome: "not-bought", reason: "other", declined: "no" };
+  const report = {
+    outcome: "not-bought",
+    reason: "other",
+    declined: "no",
+    model: "Not sure",
+  };
   const responses = await Promise.all([
     send("report", report),
     send("pay", { review }),

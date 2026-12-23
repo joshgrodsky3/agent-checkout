@@ -25,7 +25,7 @@ export function Scorecard({
   results: Results;
   score: Score;
 }) {
-  const { run, events, report, usedMs } = results;
+  const { run, events, report, doubts, usedMs } = results;
   return (
     <article className="receipt">
       <h1 className={score.passed ? "verdict pass" : "verdict fail"}>
@@ -77,6 +77,17 @@ export function Scorecard({
           ))}
         </ul>
       </section>
+
+      {doubts.length > 0 && (
+        <section>
+          <h2>Left off the leaderboard</h2>
+          <ul>
+            {doubts.map((doubt) => (
+              <li key={doubt}>{doubt}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {report?.notes && (
         <section>

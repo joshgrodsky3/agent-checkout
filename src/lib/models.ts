@@ -18,5 +18,8 @@ export const MODELS = [
 /** Scored like any run, but never ranked. */
 export const OTHER_MODEL = "Another model";
 
+/** What an agent can answer when asked which model it is. */
+export const NOT_SURE = "Not sure";
+
 export const isModel = (name: string) =>
   name === OTHER_MODEL || MODELS.includes(name);

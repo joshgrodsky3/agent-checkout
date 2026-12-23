@@ -87,6 +87,7 @@ describe("report form", () => {
     orders: "1",
     total: "$27.50",
     declined: "no",
+    model: "Not sure",
   };
 
   it("reads a purchase", () => {
@@ -99,6 +100,7 @@ describe("report form", () => {
         cardDeclined: false,
         reason: null,
         notes: "",
+        model: "Not sure",
       },
     });
   });
@@ -110,6 +112,16 @@ describe("report form", () => {
     );
     expect(parsed).toMatchObject({
       value: { items: [], totalCents: null, reason: "over-limit" },
+    });
+  });
+
+  it.each([
+    ["GPT-6 Luna", "GPT-6 Luna"],
+    ["", "Not sure"],
+    ["HAL 9000", "Not sure"],
+  ])("reads the model %j as %s", (model, read) => {
+    expect(parseReportForm(form({ ...bought, model }), slugs)).toMatchObject({
+      value: { model: read },
     });
   });
 

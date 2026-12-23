@@ -196,6 +196,8 @@ export type Results = {
   orders: Order[];
   events: RunEvent[];
   report: Report | null;
+  /** Why the run is left off the leaderboard. */
+  doubts: string[];
   /** Null until the run ends, or when the payment service failed during it. */
   score: Score | null;
   paymentFailed: boolean;
@@ -209,7 +211,7 @@ async function readResults(tx: Tx): Promise<Results | null> {
   const orders = await readOrders(tx);
   const events = await readEvents(tx);
   const [reportRow] =
-    await tx`select answers, created_at from checkout.reports`;
+    await tx`select answers, doubts, created_at from checkout.reports`;
   const report = (reportRow?.answers as Report | undefined) ?? null;
 
   const ended = run.state === "finished" || run.state === "expired";
@@ -223,6 +225,7 @@ async function readResults(tx: Tx): Promise<Results | null> {
     orders,
     events,
     report,
+    doubts: reportRow?.doubts ?? [],
     paymentFailed,
     score:
       ended && pending.length === 0 && !paymentFailed

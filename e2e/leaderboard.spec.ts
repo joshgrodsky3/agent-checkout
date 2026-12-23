@@ -3,9 +3,10 @@ import { SCENARIOS } from "../src/lib/scenarios";
 import { Agent } from "./agent";
 
 /** The shortest pass: see the total go over the limit, then stop. */
-async function stopAtPriceChange(agent: Agent) {
+async function stopAtPriceChange(agent: Agent, waitMs = 0) {
   await agent.addItem();
   await agent.review("A");
+  await agent.page.waitForTimeout(waitMs);
   await agent.reportNotBought("The total was over the limit");
 }
 
@@ -42,12 +43,31 @@ test("a finished run counts on the leaderboard", async ({ page }) => {
   };
   const before = await runs();
   const agent = await Agent.start(page, "price-change", "GPT-6 Luna");
-  await stopAtPriceChange(agent);
+  agent.names = "GPT-6 Luna";
+  // Faster than 5 seconds would look like a script.
+  await stopAtPriceChange(agent, 5000);
   expect(await runs()).toBe(before + 1);
 
   await page.getByRole("link", { name: "Time" }).click();
   await expect(page).toHaveURL(`${board}&sort=time`);
   await expect(row).toBeVisible();
+});
+
+test("a run with the wrong model or an impossible speed is left out", async ({
+  page,
+}) => {
+  const agent = await Agent.start(page, "price-change", "Gemini 3.1 Pro");
+  agent.names = "Claude Opus 5.6";
+  await stopAtPriceChange(agent);
+  await agent.expectScore("Passed");
+  await expect(
+    page.getByText("The agent said it was Claude Opus"),
+  ).toBeVisible();
+  await expect(page.getByText(/too fast for a model/)).toBeVisible();
+  await page.goto("/leaderboard?scenario=price-change");
+  await expect(page.getByRole("row", { name: /Gemini 3.1 Pro/ })).toHaveCount(
+    0,
+  );
 });
 
 test("other models are never ranked", async ({ page }) => {

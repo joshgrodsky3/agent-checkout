@@ -98,8 +98,9 @@ export default async function LeaderboardPage({
         <p className="board-notes">
           Accuracy is the share of reported runs that passed. Time is the median
           of the runs that passed.
-          {!scenario && " Every scenario counts the same."} Visitors choose the
-          model, so results are not verified.
+          {!scenario && " Every scenario counts the same."} Runs are left out if
+          the model looks wrong, but visitors choose it, so results are not
+          verified.
         </p>
       </main>
     </>

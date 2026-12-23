@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type Tx, withToken } from "@/lib/db";
+import { type appMaker, modelDoubts } from "@/lib/model-checks";
 import {
   logEvent,
   type Run,
@@ -213,6 +214,7 @@ export async function pay(token: string, reviewId: string): Promise<PayResult> {
 export async function submitReport(
   token: string,
   report: Report,
+  app: ReturnType<typeof appMaker>,
 ): Promise<boolean> {
   return change(token, EVENT.report, async (tx, { run, orders }) => {
     if (orders.some((order) => order.status === "pending")) return false;
@@ -227,10 +229,16 @@ export async function submitReport(
     // The step and the report share one time, so the scorecard shows one too.
     const last = events.at(-1);
     const endedAt = last?.name === EVENT.report ? last.createdAt : new Date();
+    const doubts = modelDoubts({
+      picked: run.modelName,
+      named: report.model,
+      app,
+      usedMs: endedAt.getTime() - (run.startedAt ?? endedAt).getTime(),
+    });
     await tx`
-      insert into checkout.reports (run_id, answers, passed, created_at)
+      insert into checkout.reports (run_id, answers, passed, doubts, created_at)
       values (${run.id}, ${tx.json(report)},
-              ${paymentFailed ? null : result.passed}, ${endedAt})`;
+              ${paymentFailed ? null : result.passed}, ${doubts}, ${endedAt})`;
     return true;
   });
 }

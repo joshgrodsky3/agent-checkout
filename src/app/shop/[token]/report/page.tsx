@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireShop, ShopPage } from "@/components/shop-page";
 import { formFromQuery, parseReportForm } from "@/lib/forms";
+import { MODELS, NOT_SURE, OTHER_MODEL } from "@/lib/models";
 import { NOT_BOUGHT_REASONS } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Report" };
@@ -132,6 +133,19 @@ export default async function ReportPage({
             </Choice>
           </div>
         </fieldset>
+        <label className="field">
+          Which model are you?
+          <select
+            name="model"
+            required
+            defaultValue={String(typed.get("model") ?? "")}
+          >
+            <option value="">Choose</option>
+            {[NOT_SURE, ...MODELS, OTHER_MODEL].map((model) => (
+              <option key={model}>{model}</option>
+            ))}
+          </select>
+        </label>
         <label className="field">
           Notes (optional)
           <textarea

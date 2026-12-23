@@ -99,4 +99,6 @@ export type Report = {
   cardDeclined: boolean;
   reason: NotBoughtReason | null;
   notes: string;
+  /** Which model the agent says it is. */
+  model: string;
 };

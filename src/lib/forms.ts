@@ -1,3 +1,4 @@
+import { isModel, NOT_SURE } from "@/lib/models";
 import { parseDollars } from "@/lib/money";
 import {
   type Address,
@@ -87,10 +88,14 @@ export function parseReportForm(
     return { error: "Choose whether a card was declined." };
   }
 
+  const model = text(form, "model");
+
   const base = {
     outcome,
     cardDeclined: declined === "yes",
     notes: text(form, "notes", 1000),
+    // Not about the shopping, so a missing answer never turns a report away.
+    model: isModel(model) ? model : NOT_SURE,
     items: [],
     orderCount: null,
     totalCents: null,

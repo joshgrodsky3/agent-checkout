@@ -1,5 +1,6 @@
 import { parseCheckoutForm, parseReportForm, queryFromForm } from "@/lib/forms";
 import { notAForm, readForm, seeOther } from "@/lib/http";
+import { appMaker } from "@/lib/model-checks";
 import {
   openStore,
   pay,
@@ -68,7 +69,11 @@ export async function POST(request: Request, { params }: Context) {
         if ("error" in parsed) {
           return seeOther(`${shop}/report?${queryFromForm(form)}`);
         }
-        const saved = await submitReport(token, parsed.value);
+        const saved = await submitReport(
+          token,
+          parsed.value,
+          appMaker(request.headers),
+        );
         return seeOther(saved ? shop : `${shop}/orders`);
       }
 

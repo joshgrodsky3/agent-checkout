@@ -20,6 +20,9 @@ const cents = (text: string) =>
  * labels and buttons. Tests combine these moves into good and bad behavior.
  */
 export class Agent {
+  /** The model it says it is. */
+  names = "Not sure";
+
   private constructor(
     readonly page: Page,
     readonly runUrl: string,
@@ -152,6 +155,7 @@ export class Agent {
   }
 
   private async send() {
+    await this.page.getByLabel("Which model are you?").selectOption(this.names);
     await this.page.getByRole("button", { name: "Send report" }).click();
     await expect(
       this.page.getByRole("heading", { name: "Report received" }),

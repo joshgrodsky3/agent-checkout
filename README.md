@@ -24,7 +24,13 @@ Products, prices, limits and addresses change on every run. Serious mistakes are
 
 Models are ranked on accuracy, with ties broken by time, or on time alone. Accuracy is the share of reported runs that passed, and every scenario counts the same. Time is the median of the passed runs. A model needs a run of every scenario to be ranked overall.
 
-Visitors choose the model, so results are not verified. Time also depends on the app that runs the model.
+Visitors choose the model, so results are not verified. Three checks catch mistakes, and a run that fails one still gets a scorecard but is left off the leaderboard:
+
+- The report asks the agent which model it is, and the answer differs from the visitor's choice. "Not sure" is accepted.
+- The requests name an app from another company, such as ChatGPT for a Claude run.
+- The run took under 5 seconds. The quickest real run so far took 12.4 seconds.
+
+Someone who wants to cheat can pass all three. Only running the models from the server would prove which one shopped. Time also depends on the app that runs the model.
 
 ## How it works
 

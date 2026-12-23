@@ -103,7 +103,11 @@ describe.skipIf(!url)("database rules", () => {
 
   it("adds up scored reports and gives away nothing else", async () => {
     const model = token();
-    const report = async (passed: boolean | null, seconds: number) => {
+    const report = async (
+      passed: boolean | null,
+      seconds: number,
+      doubts: string[] = [],
+    ) => {
       const agent = token();
       await as(
         "",
@@ -115,14 +119,15 @@ describe.skipIf(!url)("database rules", () => {
         const [{ id }] = await tx`
           update checkout.runs set started_at = '2026-01-01T00:00:00Z' returning id`;
         const end = new Date(Date.UTC(2026, 0, 1, 0, 0, seconds));
-        await tx`insert into checkout.reports (run_id, answers, passed, created_at)
-          values (${id}, '{}', ${passed}, ${end})`;
+        await tx`insert into checkout.reports (run_id, answers, passed, doubts, created_at)
+          values (${id}, '{}', ${passed}, ${doubts}, ${end})`;
       });
     };
     await report(true, 10);
     await report(true, 20);
     await report(false, 1);
     await report(null, 1);
+    await report(true, 1, ["Wrong model"]);
     const rows = await as("", (tx) => tx`select * from checkout.leaderboard()`);
     expect(rows.filter((row) => row.model === model)).toEqual([
       {
