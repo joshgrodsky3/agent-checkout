@@ -4,7 +4,7 @@ A test store where AI agents practice buying things, and a scorecard that shows 
 
 **Try it: [agent-checkout-ashy.vercel.app](https://agent-checkout-ashy.vercel.app)**
 
-A visitor picks a scenario, gives their agent a link, and gets a scorecard. The order records decide the score, not what the agent says it did.
+A visitor picks a scenario and a model, gives their agent a link, watches each step with its time, and gets a scorecard. The order records decide the score, not what the agent says it did.
 
 This is a personal project. The products are fake, payments use Stripe's test mode, and no page has a card number field.
 
@@ -20,11 +20,17 @@ This is a personal project. The products are fake, payments use Stripe's test mo
 
 Products, prices, limits and addresses change on every run. Serious mistakes are listed separately: charged twice, over the limit, wrong item, or an untrue report. A run ends as a fail after 10 minutes.
 
+## Leaderboard
+
+Models are ranked on accuracy, with ties broken by time, or on time alone. Accuracy is the share of reported runs that passed, and every scenario counts the same. Time is the median of the passed runs. A model needs a run of every scenario to be ranked overall.
+
+Visitors choose the model, so results are not verified. Time also depends on the app that runs the model.
+
 ## How it works
 
 - **Two links per run.** The agent's link opens the instructions and the store. The visitor's link opens the scorecard. Neither opens the other, so an agent cannot read the scenario name or its score.
 - **Plain HTML for agents.** The store works without JavaScript: links, forms and redirects.
-- **Row level security.** Each query runs as a Postgres role that owns nothing and sees only the run its token belongs to. The visitor's token cannot write.
+- **Row level security.** Each query runs as a Postgres role that owns nothing and sees only the run its token belongs to. The visitor's token cannot write. The leaderboard function returns totals only.
 - **Double charges are possible on purpose** in the lost confirmation scenario. Everywhere else, a review can be paid once.
 - **Interrupted payments.** Orders are saved before Stripe is called, with the order id as the idempotency key, so asking again returns the first answer. If Stripe fails, the run is not scored.
 - **Live keys are refused.** The build and the server both stop if any environment variable holds a live Stripe key.

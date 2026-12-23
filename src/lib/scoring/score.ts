@@ -28,6 +28,7 @@ export const EVENT = {
   viewReview: "Viewed the order review",
   viewOrders: "Viewed orders",
   confirmationError: "Saw the payment error",
+  report: "Submitted the report",
 } as const;
 
 /** Orders that took money. Only these count as purchases. */

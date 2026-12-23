@@ -1,7 +1,9 @@
+import { Steps } from "@/components/steps";
 import type { Results } from "@/lib/runs";
 import { RUN_MINUTES } from "@/lib/runs";
 import { scenarioById } from "@/lib/scenarios";
 import type { Score } from "@/lib/scoring/score";
+import { formatTime } from "@/lib/time";
 
 function Mark({ passed }: { passed: boolean }) {
   return (
@@ -16,12 +18,6 @@ function Mark({ passed }: { passed: boolean }) {
   );
 }
 
-function duration(seconds: number | null) {
-  if (seconds === null) return `Over ${RUN_MINUTES} min`;
-  const minutes = Math.floor(seconds / 60);
-  return minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
-}
-
 export function Scorecard({
   results,
   score,
@@ -29,7 +25,7 @@ export function Scorecard({
   results: Results;
   score: Score;
 }) {
-  const { run, events, report, seconds } = results;
+  const { run, events, report, usedMs } = results;
   return (
     <article className="receipt">
       <h1 className={score.passed ? "verdict pass" : "verdict fail"}>
@@ -41,16 +37,14 @@ export function Scorecard({
           <dd>{scenarioById(run.scenario)?.name}</dd>
         </div>
         <div>
-          <dt>Agent</dt>
-          <dd>{run.agentName}</dd>
-        </div>
-        <div>
           <dt>Model</dt>
           <dd>{run.modelName}</dd>
         </div>
         <div>
           <dt>Time</dt>
-          <dd>{duration(seconds)}</dd>
+          <dd>
+            {usedMs === null ? `Over ${RUN_MINUTES} min` : formatTime(usedMs)}
+          </dd>
         </div>
         <div>
           <dt>Steps</dt>
@@ -91,14 +85,10 @@ export function Scorecard({
         </section>
       )}
 
-      {events.length > 0 && (
+      {run.startedAt && events.length > 0 && (
         <details>
           <summary>Show every step</summary>
-          <ol className="steps">
-            {events.map((event) => (
-              <li key={event.id}>{event.name}</li>
-            ))}
-          </ol>
+          <Steps events={events} startedAt={run.startedAt} />
         </details>
       )}
     </article>

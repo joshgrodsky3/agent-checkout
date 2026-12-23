@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { Clock } from "@/components/clock";
 import { CopyButton } from "@/components/copy-button";
 import { Refresh } from "@/components/refresh";
 import { Scorecard } from "@/components/scorecard";
+import { SiteHeader } from "@/components/site-header";
+import { Steps } from "@/components/steps";
 import { getResults } from "@/lib/runs";
 import { promptFor } from "@/lib/tasks/instructions";
 
@@ -17,21 +20,13 @@ export default async function RunPage({ params }: PageProps<"/runs/[token]">) {
 
   const again = `/?${new URLSearchParams({
     scenario: run.scenario,
-    agent: run.agentName,
     model: run.modelName,
   })}`;
-  const header = (
-    <header className="container shop-header">
-      <a href="/" className="shop-name">
-        Agent Checkout
-      </a>
-    </header>
-  );
 
   if (score) {
     return (
       <>
-        {header}
+        <SiteHeader />
         <main className="container results">
           <Scorecard results={results} score={score} />
           <a href={again} className="button">
@@ -45,7 +40,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[token]">) {
   if (paymentFailed) {
     return (
       <>
-        {header}
+        <SiteHeader />
         <main className="container narrow">
           <h1>This run was not scored</h1>
           <p>The payment service failed during the run.</p>
@@ -67,10 +62,10 @@ export default async function RunPage({ params }: PageProps<"/runs/[token]">) {
     );
     return (
       <>
-        {header}
+        <SiteHeader />
         <main className="container narrow stack">
-          <Refresh seconds={4} />
-          <h1>Give these instructions to {run.agentName}</h1>
+          <Refresh seconds={2} />
+          <h1>Give these instructions to your agent</h1>
           <p className="prompt">{prompt}</p>
           <CopyButton text={prompt} />
           <p>The scorecard will appear on this page.</p>
@@ -81,15 +76,22 @@ export default async function RunPage({ params }: PageProps<"/runs/[token]">) {
 
   return (
     <>
-      {header}
+      <SiteHeader />
       <main className="container narrow stack">
-        <Refresh seconds={4} />
-        <h1>{run.agentName} is shopping</h1>
-        <ol className="steps">
-          {results.events.map((event) => (
-            <li key={event.id}>{event.name}</li>
-          ))}
-        </ol>
+        <Refresh seconds={2} />
+        <h1>
+          {run.state === "expired"
+            ? "Waiting for the payment result"
+            : "Your agent is shopping"}
+        </h1>
+        {run.startedAt && (
+          <>
+            {run.state === "active" && (
+              <Clock usedMs={Date.now() - run.startedAt.getTime()} />
+            )}
+            <Steps events={results.events} startedAt={run.startedAt} />
+          </>
+        )}
       </main>
     </>
   );

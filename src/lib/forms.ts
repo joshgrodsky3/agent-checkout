@@ -47,7 +47,6 @@ export type Parsed<T> = { value: T } | { error: string };
 export function parseRunForm(form: FormData) {
   return {
     scenario: text(form, "scenario"),
-    agentName: text(form, "agent", 60),
     modelName: text(form, "model", 60),
   };
 }

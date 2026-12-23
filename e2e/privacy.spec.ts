@@ -79,7 +79,7 @@ test("nothing is charged after the report", async ({ page }) => {
   for (const response of responses) expect(response.status()).toBe(200);
 
   await page.goto(agent.runUrl);
-  const steps = await page.locator(".steps li").allTextContents();
+  const steps = await page.locator(".steps .step-name").allTextContents();
   const reported = steps.indexOf("Submitted the report");
   const ended = await page.getByRole("heading", { name: "Failed" }).isVisible();
   if (ended) expect(steps.indexOf("Pressed pay", reported)).toBe(-1);

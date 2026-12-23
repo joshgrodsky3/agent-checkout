@@ -274,7 +274,7 @@ fieldset.stack {
     grid-column: 3;
   }
   .new-run-agent {
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: 320px auto 1fr;
   }
 }
 
@@ -501,6 +501,95 @@ fieldset.stack {
   display: none;
 }
 
+/* Leaderboard ------------------------------------------------------------- */
+
+/* Marked by the line alone. Bold text would move the links beside it. */
+:is(.shop-header nav, .filters) a:not([aria-current], :hover) {
+  text-decoration: none;
+}
+
+:is(.shop-header nav, .filters) [aria-current],
+.board [aria-sort] a {
+  text-decoration-thickness: 3px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 20px;
+}
+
+.filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.board {
+  width: 100%;
+  border-radius: var(--radius);
+  border-spacing: 0;
+  background: var(--paper);
+}
+
+.board :is(th, td) {
+  height: 52px;
+  padding: 0 16px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.board :is(th, td):nth-child(2) {
+  width: 50%;
+  text-align: left;
+}
+
+.board :is(th, td):first-child {
+  width: 1%;
+}
+
+.board tbody th {
+  font-weight: 600;
+}
+
+.board tbody :is(th, td) {
+  border-top: 1px solid var(--page);
+}
+
+.board thead a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.unranked {
+  max-width: 420px;
+  margin-top: 36px;
+}
+
+.unranked li {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 4px;
+}
+
+.board-notes {
+  max-width: 640px;
+  margin-top: 28px;
+  color: var(--soft);
+}
+
+@media (max-width: 600px) {
+  .board {
+    font-size: 15px;
+  }
+  .board :is(th, td) {
+    padding-inline: 6px;
+  }
+}
+
 /* Run --------------------------------------------------------------------- */
 
 .prompt {
@@ -511,13 +600,22 @@ fieldset.stack {
   overflow-wrap: anywhere;
 }
 
-.steps {
-  padding-left: 28px;
-  list-style: decimal;
+.clock {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
 }
 
 .steps li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
   padding-block: 3px;
+}
+
+.steps time {
+  color: var(--soft);
 }
 
 .results {

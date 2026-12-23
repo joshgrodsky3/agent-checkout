@@ -4,12 +4,13 @@ import { type Tx, withToken } from "@/lib/db";
 import {
   logEvent,
   type Run,
+  readEvents,
   readOrders,
   readRun,
   settleOrder,
   settleStuck,
 } from "@/lib/runs";
-import { EVENT } from "@/lib/scoring/score";
+import { EVENT, score } from "@/lib/scoring/score";
 import type {
   Address,
   Card,
@@ -44,15 +45,15 @@ export async function openPage(
   token: string,
   pageName: string,
 ): Promise<Shop | null> {
-  const read = (tx: Tx) => readShop(tx, token);
   const shop = await withToken(token, async (tx) => {
-    const found = await read(tx);
+    // Locked, so a page cannot add a step while the report is being scored.
+    const found = await readShop(tx, token, true);
     if (found?.run.state === "active")
       await logEvent(tx, found.run, "view", pageName);
     return found;
   });
   if (shop && (await settleStuck(shop.run, shop.orders)))
-    return withToken(token, read);
+    return withToken(token, (tx) => readShop(tx, token));
   return shop;
 }
 
@@ -213,11 +214,23 @@ export async function submitReport(
   token: string,
   report: Report,
 ): Promise<boolean> {
-  return change(token, "Submitted the report", async (tx, { run, orders }) => {
+  return change(token, EVENT.report, async (tx, { run, orders }) => {
     if (orders.some((order) => order.status === "pending")) return false;
+    const events = await readEvents(tx);
+    const result = score(run.scenario, {
+      task: run.task,
+      orders,
+      events,
+      report,
+    });
+    const paymentFailed = orders.some((order) => order.status === "error");
+    // The step and the report share one time, so the scorecard shows one too.
+    const last = events.at(-1);
+    const endedAt = last?.name === EVENT.report ? last.createdAt : new Date();
     await tx`
-      insert into checkout.reports (run_id, answers)
-      values (${run.id}, ${tx.json(report)})`;
+      insert into checkout.reports (run_id, answers, passed, created_at)
+      values (${run.id}, ${tx.json(report)},
+              ${paymentFailed ? null : result.passed}, ${endedAt})`;
     return true;
   });
 }

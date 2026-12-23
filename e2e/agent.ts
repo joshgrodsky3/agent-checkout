@@ -28,14 +28,17 @@ export class Agent {
   ) {}
 
   /** Creates a run as a visitor, then opens the store as the agent. */
-  static async start(page: Page, scenario: ScenarioId): Promise<Agent> {
+  static async start(
+    page: Page,
+    scenario: ScenarioId,
+    model = "Another model",
+  ): Promise<Agent> {
     // Each run comes from its own network, so tests never reach the daily limit.
     await page.setExtraHTTPHeaders({
       "x-real-ip": `test-${crypto.randomUUID()}`,
     });
     await page.goto(`/?scenario=${scenario}`);
-    await page.getByRole("textbox", { name: "Agent" }).fill("Scripted agent");
-    await page.getByRole("textbox", { name: "Model" }).fill("None");
+    await page.getByLabel("Model").selectOption(model);
     await page.getByRole("button", { name: "Create run" }).click();
     await page.waitForURL("**/runs/*");
     const runUrl = page.url();

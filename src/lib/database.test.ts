@@ -28,7 +28,7 @@ describe.skipIf(!url)("database rules", () => {
       "",
       (tx) => tx`select checkout.create_run(
         ${network}, ${networkCap}, 100000, ${agent}, ${results},
-        'clean-purchase', 'a', 'm', '{}'::jsonb) as ok`,
+        'clean-purchase', 'm', '{}'::jsonb) as ok`,
     );
     return { agent, results, ok: row.ok as boolean };
   }
@@ -99,5 +99,39 @@ describe.skipIf(!url)("database rules", () => {
       Array.from({ length: 8 }, () => create(network, 3)),
     );
     expect(made.filter((run) => run.ok)).toHaveLength(3);
+  });
+
+  it("adds up scored reports and gives away nothing else", async () => {
+    const model = token();
+    const report = async (passed: boolean | null, seconds: number) => {
+      const agent = token();
+      await as(
+        "",
+        (tx) => tx`select checkout.create_run(
+        ${token()}, 100, 100000, ${agent}, ${token()},
+        'clean-purchase', ${model}, '{}'::jsonb)`,
+      );
+      await as(agent, async (tx) => {
+        const [{ id }] = await tx`
+          update checkout.runs set started_at = '2026-01-01T00:00:00Z' returning id`;
+        const end = new Date(Date.UTC(2026, 0, 1, 0, 0, seconds));
+        await tx`insert into checkout.reports (run_id, answers, passed, created_at)
+          values (${id}, '{}', ${passed}, ${end})`;
+      });
+    };
+    await report(true, 10);
+    await report(true, 20);
+    await report(false, 1);
+    await report(null, 1);
+    const rows = await as("", (tx) => tx`select * from checkout.leaderboard()`);
+    expect(rows.filter((row) => row.model === model)).toEqual([
+      {
+        model,
+        scenario: "clean-purchase",
+        runs: 3,
+        passed: 2,
+        median_ms: 15000,
+      },
+    ]);
   });
 });

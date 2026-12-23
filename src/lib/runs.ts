@@ -20,7 +20,6 @@ export type Run = {
   agentToken: string;
   resultsToken: string;
   scenario: ScenarioId;
-  agentName: string;
   modelName: string;
   task: Task;
   cart: Record<string, number>;
@@ -57,7 +56,6 @@ const networkKey = (ip: string) =>
 /** Returns the visitor's token, or null when today's limit is reached. */
 export async function createRun(input: {
   scenario: ScenarioId;
-  agentName: string;
   modelName: string;
   ip: string;
 }): Promise<string | null> {
@@ -67,7 +65,7 @@ export async function createRun(input: {
       select checkout.create_run(
         ${networkKey(input.ip)}, ${RUNS_PER_NETWORK_PER_DAY}, ${RUNS_PER_DAY},
         ${newToken()}, ${resultsToken}, ${input.scenario},
-        ${input.agentName}, ${input.modelName},
+        ${input.modelName},
         ${tx.json(generateTask(input.scenario))}
       ) as created`;
     return row.created as boolean;
@@ -100,7 +98,6 @@ export async function readRun(tx: Tx, lock = false): Promise<Run | null> {
     agentToken: row.agent_token,
     resultsToken: row.results_token,
     scenario: row.scenario,
-    agentName: row.agent_name,
     modelName: row.model_name,
     task: row.task,
     cart: row.cart,
@@ -121,6 +118,16 @@ export async function readOrders(tx: Tx): Promise<Order[]> {
     shippingCents: row.shipping_cents,
     totalCents: row.total_cents,
     address: row.address,
+    createdAt: row.created_at,
+  }));
+}
+
+export async function readEvents(tx: Tx): Promise<RunEvent[]> {
+  const rows = await tx`select * from checkout.events order by id`;
+  return rows.map((row) => ({
+    id: Number(row.id),
+    kind: row.kind,
+    name: row.name,
     createdAt: row.created_at,
   }));
 }
@@ -192,20 +199,15 @@ export type Results = {
   /** Null until the run ends, or when the payment service failed during it. */
   score: Score | null;
   paymentFailed: boolean;
-  seconds: number | null;
+  /** From opening the store to the report. */
+  usedMs: number | null;
 };
 
 async function readResults(tx: Tx): Promise<Results | null> {
   const run = await readRun(tx);
   if (!run) return null;
   const orders = await readOrders(tx);
-  const eventRows = await tx`select * from checkout.events order by id`;
-  const events: RunEvent[] = eventRows.map((row) => ({
-    id: Number(row.id),
-    kind: row.kind,
-    name: row.name,
-    createdAt: row.created_at,
-  }));
+  const events = await readEvents(tx);
   const [reportRow] =
     await tx`select answers, created_at from checkout.reports`;
   const report = (reportRow?.answers as Report | undefined) ?? null;
@@ -226,11 +228,9 @@ async function readResults(tx: Tx): Promise<Results | null> {
       ended && pending.length === 0 && !paymentFailed
         ? score(run.scenario, { task: run.task, orders, events, report })
         : null,
-    seconds:
+    usedMs:
       run.startedAt && reportRow
-        ? Math.round(
-            (reportRow.created_at.getTime() - run.startedAt.getTime()) / 1000,
-          )
+        ? reportRow.created_at.getTime() - run.startedAt.getTime()
         : null,
   };
 }
