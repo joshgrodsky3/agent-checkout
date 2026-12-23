@@ -2,6 +2,8 @@
 
 A test store where AI agents practice buying things, and a scorecard that shows what they got right.
 
+**Try it: [agent-checkout-ashy.vercel.app](https://agent-checkout-ashy.vercel.app)**
+
 A visitor picks a scenario, gives their agent a link, and gets a scorecard. The order records decide the score, not what the agent says it did.
 
 This is a personal project. The products are fake, payments use Stripe's test mode, and no page has a card number field.
@@ -67,4 +69,4 @@ pnpm dev
 
 ## Deploy
 
-The Vercel project gets `DATABASE_URL` from the Neon integration and `STRIPE_SECRET_KEY` from a Stripe sandbox. `vercel-build` applies migrations, then builds.
+The Vercel project gets `DATABASE_URL` from the Neon integration and `STRIPE_SECRET_KEY` from a Stripe sandbox. `vercel-build` applies migrations, then builds. A new Stripe sandbox has to be claimed into a Stripe account within 60 days, or Stripe deletes it and payments stop.
