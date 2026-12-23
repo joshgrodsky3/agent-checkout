@@ -1,0 +1,610 @@
+:root {
+  --page: #e8ecea;
+  --paper: #ffffff;
+  --ink: #16211d;
+  --soft: #55615c;
+  --line: #cfd6d3;
+  --pass: #0b6b3f;
+  --fail: #b3261e;
+  --radius: 6px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    17px / 1.5 "Schibsted Grotesk Variable",
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+address {
+  font-style: normal;
+}
+
+h1 {
+  margin-bottom: 24px;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+h2,
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+main.container {
+  padding-block: 32px 48px;
+}
+
+/* Narrow content still starts at the shared left edge. */
+.container.narrow > *,
+.container > .narrow {
+  max-width: 640px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 28px;
+}
+
+.stack > * {
+  width: 100%;
+}
+
+.stack > .button {
+  width: auto;
+}
+
+.stack > h1 {
+  margin-bottom: 0;
+}
+
+.site-footer {
+  padding-bottom: 32px;
+  color: var(--soft);
+  font-size: 15px;
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #2c3b35;
+}
+
+/* Wide enough for both labels, so copying does not move anything. */
+.button.copy {
+  min-width: 190px;
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid #7e8a85;
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+fieldset.stack {
+  gap: 16px;
+}
+
+.choices {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 4px 14px;
+  min-height: 48px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.choice + .choice {
+  border-top: 1px solid var(--page);
+}
+
+.choice:hover,
+.choice:has(:checked) {
+  background: #f3f6f5;
+}
+
+.choice input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.choice-name {
+  font-weight: 600;
+}
+
+.problem {
+  color: var(--fail);
+  font-weight: 600;
+}
+
+/* Home -------------------------------------------------------------------- */
+
+.headline {
+  margin-block: 24px 36px;
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.new-run {
+  display: grid;
+  gap: 28px;
+}
+
+.new-run-agent {
+  display: grid;
+  gap: 16px;
+  align-items: end;
+}
+
+.new-run-agent .problem {
+  grid-column: 1 / -1;
+}
+
+.new-run .choice-detail {
+  grid-column: 2;
+}
+
+@media (min-width: 760px) {
+  .new-run .choice {
+    grid-template-columns: 20px 200px 1fr;
+    min-height: 56px;
+  }
+  .new-run .choice-detail {
+    grid-column: 3;
+  }
+  .new-run-agent {
+    grid-template-columns: 1fr 1fr auto;
+  }
+}
+
+/* Store ------------------------------------------------------------------- */
+
+.shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 32px;
+  padding-top: 16px;
+}
+
+.shop-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shop-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.shop-header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.instructions {
+  margin-bottom: 28px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.instructions li + li {
+  margin-top: 10px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.products a {
+  display: grid;
+  height: 100%;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-decoration: none;
+}
+
+.products a:hover .product-name {
+  text-decoration: underline;
+}
+
+.product-image {
+  display: block;
+  width: 100%;
+  height: 140px;
+}
+
+.product-name {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+.product {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+.product .product-image {
+  height: 280px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  padding: 32px;
+}
+
+.product h1 {
+  margin-bottom: 8px;
+}
+
+.product .price {
+  margin-bottom: 16px;
+  font-size: 22px;
+}
+
+.product form {
+  margin-top: 24px;
+}
+
+@media (min-width: 760px) {
+  .product {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.reviews {
+  margin-top: 48px;
+}
+
+.reviews figure + figure {
+  margin-top: 20px;
+}
+
+.reviews figcaption {
+  color: var(--soft);
+}
+
+.lines {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lines :is(th, td) {
+  padding: 8px 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.lines td:last-child {
+  text-align: right;
+}
+
+.lines .total :is(th, td) {
+  padding-top: 14px;
+  border-top: 1px solid #7e8a85;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.cart {
+  margin-bottom: 28px;
+}
+
+.cart form {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart input[type="number"] {
+  width: 64px;
+}
+
+.cart td:not(:last-child) {
+  padding-inline: 8px;
+}
+
+.order-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 24px;
+}
+
+.order-facts h2 {
+  margin-bottom: 4px;
+}
+
+.rows {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.rows li + li {
+  border-top: 1px solid var(--page);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 12px;
+  gap: 16px;
+  align-items: center;
+  min-height: 56px;
+  padding: 8px 16px;
+  text-decoration: none;
+}
+
+.row:hover {
+  background: #f3f6f5;
+}
+
+.row-name {
+  font-weight: 600;
+}
+
+/* Only the questions that fit the answer. Without :has, all of them show. */
+.report:has([value="not-bought"]:checked, [value="unsure"]:checked) .if-bought,
+.report:has([value="bought"]:checked, [value="unsure"]:checked) .if-not-bought {
+  display: none;
+}
+
+/* Run --------------------------------------------------------------------- */
+
+.prompt {
+  padding: 20px 24px;
+  border-radius: var(--radius);
+  background: var(--paper);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  padding-left: 28px;
+  list-style: decimal;
+}
+
+.steps li {
+  padding-block: 3px;
+}
+
+.results {
+  display: grid;
+  justify-items: center;
+  gap: 32px;
+}
+
+/* A till receipt with a torn edge. */
+.receipt {
+  width: 100%;
+  max-width: 560px;
+  padding: 40px 36px 52px;
+  background: var(--paper);
+  --tooth: 12px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg)
+    bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+
+.receipt > * + * {
+  margin-top: 32px;
+}
+
+.verdict {
+  margin: 0;
+  font-size: clamp(56px, 13vw, 84px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+
+.verdict.pass {
+  color: var(--pass);
+}
+
+.verdict.fail {
+  color: var(--fail);
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 4px;
+}
+
+.facts dt {
+  color: var(--soft);
+}
+
+.facts dd {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mistakes li {
+  color: var(--fail);
+  font-weight: 600;
+}
+
+.mistakes li + li {
+  margin-top: 6px;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 0 12px;
+  padding-block: 6px;
+}
+
+.found {
+  grid-column: 2;
+  color: var(--fail);
+}
+
+.mark {
+  width: 20px;
+  height: 25px;
+  fill: none;
+  stroke-width: 2.6;
+}
+
+.mark.pass {
+  stroke: var(--pass);
+}
+
+.mark.fail {
+  stroke: var(--fail);
+}
+
+.notes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .receipt {
+    padding-inline: 22px;
+  }
+  .cart tr:not(.total) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+}
