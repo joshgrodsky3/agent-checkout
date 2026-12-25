@@ -8,7 +8,7 @@ import { generateTask } from "@/lib/tasks/generate";
 import type { Order, PendingReview, Report, RunEvent, Task } from "@/lib/types";
 
 export const RUN_MINUTES = 10;
-const RUNS_PER_NETWORK_PER_DAY = 30;
+const RUNS_PER_NETWORK_PER_DAY = 100;
 const RUNS_PER_DAY = 500;
 const MAX_EVENTS = 500;
 

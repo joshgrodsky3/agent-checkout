@@ -76,6 +76,7 @@ pnpm dev
 | --- | --- |
 | `pnpm test` | Unit tests for scoring, task generation and forms, plus database rules when `DATABASE_URL` is set |
 | `pnpm test:e2e` | Scripted good and bad agents run every scenario in a browser |
+| `node scripts/run-models.mjs` | Runs Claude models through the live store, using your own signed-in Claude Code |
 | `pnpm db:migrate` | Applies new files in `db/migrations` |
 | `pnpm typecheck` / `pnpm lint` | Types and Biome |
 

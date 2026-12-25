@@ -1,5 +1,6 @@
+import { ModelOptions } from "@/components/model-options";
 import { SiteHeader } from "@/components/site-header";
-import { isModel, MODELS, OTHER_MODEL } from "@/lib/models";
+import { isModel } from "@/lib/models";
 import { SCENARIOS, scenarioById } from "@/lib/scenarios";
 
 const PROBLEMS: Record<string, string> = {
@@ -48,9 +49,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 defaultValue={isModel(value("model")) ? value("model") : ""}
               >
                 <option value="">Choose</option>
-                {[...MODELS, OTHER_MODEL].map((model) => (
-                  <option key={model}>{model}</option>
-                ))}
+                <ModelOptions />
               </select>
             </label>
             <button type="submit" className="button">

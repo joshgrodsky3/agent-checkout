@@ -1,4 +1,9 @@
-import { NOT_SURE, OTHER_MODEL } from "@/lib/models";
+import {
+  type Maker,
+  MODELS_BY_MAKER,
+  NOT_SURE,
+  OTHER_MODEL,
+} from "@/lib/models";
 import { formatTime } from "@/lib/time";
 
 /**
@@ -7,14 +12,10 @@ import { formatTime } from "@/lib/time";
  */
 const FASTEST_MS = 5000;
 
-type Maker = "Anthropic" | "OpenAI" | "Google";
-
-const makerOf = (model: string): Maker =>
-  model.startsWith("Claude")
-    ? "Anthropic"
-    : model.startsWith("GPT")
-      ? "OpenAI"
-      : "Google";
+const makerOf = (model: string) =>
+  Object.entries(MODELS_BY_MAKER).find(([, models]) =>
+    models.includes(model),
+  )?.[0];
 
 /**
  * Who made the app, when its requests say so. Claude's browser puts Claude-Agent
